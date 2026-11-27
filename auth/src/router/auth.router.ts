@@ -10,6 +10,7 @@ import { RequireAuth } from "@salemticket/common";
 import { db } from "../lib/prisma";
 import { User } from "../generated/prisma/client";
 import { appConfig } from "../config/app_config";
+import transporter from "../utils/nodemail";
 
 const router = Router();
 
@@ -24,7 +25,7 @@ router.get(
   },
 );
 
-router.get("/currentuser/:id",  async(req: Request, res: Response) => {
+router.get("/currentuser/:id", async (req: Request, res: Response) => {
   const { id } = req.params;
   const users = await db.user.findMany();
   if (!users || users.length === 0) {
@@ -66,9 +67,27 @@ router.post(
           email: rest.email,
         },
         appConfig.JWT_SECRET!,
+        {
+          expiresIn: "1d",
+        },
       );
 
       req.session = { jwt: jwtData };
+      res.cookie("coookie-token", jwtData, {
+        httpOnly: true,
+        secure: appConfig.APP_ENV === "production",
+        sameSite: appConfig.APP_ENV === "production" ? "none" : "strict",
+        maxAge: 1 * 24 * 60 * 60 * 1000,
+      });
+
+      const mailOptions = {
+        from: appConfig.SENDER_EMAIL,
+        to: email,
+        subject: "Wellcom to tonytor ticketing",
+        text: `Wellcome to tonytor website, your account has been created with email ${email}`,
+      };
+
+      await transporter.sendMail(mailOptions);
 
       return successResponse(req, res, "User created successfully", { email });
     } catch (error) {
@@ -110,9 +129,18 @@ router.post(
           email: rest.email,
         },
         appConfig.JWT_SECRET!,
+        {
+          expiresIn: "1d",
+        },
       );
 
       req.session = { jwt: jwtData };
+      res.cookie("coookie-token", jwtData, {
+        httpOnly: true,
+        secure: appConfig.APP_ENV === "production",
+        sameSite: appConfig.APP_ENV === "production" ? "none" : "strict",
+        maxAge: 1 * 24 * 60 * 60 * 1000,
+      });
       return successResponse(req, res, "User logged in successfully", { rest });
     } catch (error) {
       return errorResponse(

@@ -2,7 +2,7 @@ apiVersion: skaffold/v2beta28
 kind: Config
 build:
   local:
-    push: true
+    push: false
   artifacts:
     - image: salem888/auth
       context: auth

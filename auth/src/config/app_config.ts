@@ -10,6 +10,10 @@ export const appConfig = {
   DB_PASSWORD: process.env.DB_PASSWORD || "salem21211",
   DB_NAME: process.env.DB_NAME || "ticketing_auth",
   LOG_LEVEL: process.env.LOG_LEVEL || "info",
+  SMTP_HOST: process.env.SMTP_HOST,
+  SMTP_USER: process.env.SMTP_HOST,
+  SMTP_PASS: process.env.SMTP_HOST,
+  SENDER_EMAIL: process.env.SENDER_EMAIL,
   DATABASE_URL:
     process.env.DATABASE_URL ||
     "postgresql://postgres:salem21211@localhost:5432/ticketing_auth?schema=public",
